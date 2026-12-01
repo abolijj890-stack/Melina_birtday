@@ -832,7 +832,7 @@ loadMusic();
  "🎉":'<path d="m4 20 9-9m-5-8 2 4 4 2-4 2-2 4-2-4-4-2 4-2 2-4Zm10 8 1 2 2 1-2 1-1 2-1-2-2-1 2-1 1-2Z"/>'
  };
  const keys=Object.keys(paths).sort((a,b)=>b.length-a.length);
- const pattern=new RegExp(keys.map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\</body>')).join('|'),'gu');
+ const pattern=new RegExp(keys.join('|'),'gu')
  function iconFor(char){
   const span=document.createElement('span');span.className='site-native-icon';span.setAttribute('aria-hidden','true');
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');
