@@ -523,7 +523,7 @@ $("randomMemoryBtn").addEventListener("click",async()=>{
  activeRandomId=m.id;await renderMemories();box.style.display="block";box.innerHTML='<strong>✨ خاطرهٔ انتخاب‌شده</strong><p>'+escapeHTML(m.title)+'</p><p class="small">'+escapeHTML(formatDate(dateValue(m)))+'</p><button class="btn" type="button">رفتن به خاطره</button>';
  box.querySelector("button").onclick=()=>document.querySelector('[data-memory-id="'+CSS.escape(String(m.id))+'"]')?.scrollIntoView({behavior:"smooth",block:"center"});
 });
-$("memoryDate").value=new Date().toISOString().slice(0,10);
+$("memoryDate").value=localDate();
 $("mediaType").addEventListener("change",()=>{$("memoryFile").accept=$("mediaType").value==="image"?"image/*":$("mediaType").value==="audio"?"audio/*":$("mediaType").value==="video"?"video/*":"image/*,audio/*,video/*"});
 $("memoryForm").addEventListener("submit",async e=>{
  e.preventDefault();const b=$("saveMemoryBtn"),s=$("formStatus"),title=$("memoryTitle").value.trim(),content=$("memoryContent").value.trim(),date=$("memoryDate").value||null,creator=$("createdBy").value,type=$("mediaType").value,file=$("memoryFile").files[0];
@@ -533,7 +533,7 @@ $("memoryForm").addEventListener("submit",async e=>{
  try{
   let path=null;if(file){setStatus(s,"در حال بارگذاری فایل...");path=await uploadFile(file)}
   setStatus(s,"در حال ثبت خاطره...");await api("/rest/v1/memories",{method:"POST",headers:{"Prefer":"return=minimal"},body:JSON.stringify({title,content,media_type:type,file_path:path,created_by:creator,memory_date:date})});
-  setStatus(s,"خاطره با موفقیت ذخیره شد! ❤️","success");$("memoryForm").reset();$("memoryDate").value=new Date().toISOString().slice(0,10);$("memoryFile").accept="image/*,audio/*,video/*";await loadMemories();$("timeMachine").scrollIntoView({behavior:"smooth"});
+  setStatus(s,"خاطره با موفقیت ذخیره شد! ❤️","success");$("memoryForm").reset();$("memoryDate").value=localDate();$("memoryFile").accept="image/*,audio/*,video/*";await loadMemories();$("timeMachine").scrollIntoView({behavior:"smooth"});
  }catch(err){setStatus(s,"ذخیره انجام نشد: "+err.message,"error")}finally{b.disabled=false;b.textContent="❤️ ذخیره در آرشیو"}
 });
 function openLightbox(src,alt){$("lightboxImage").src=src;$("lightboxImage").alt=alt||"تصویر خاطره";$("lightbox").style.display="flex"}
@@ -606,8 +606,8 @@ $("puzzleReset").onclick=()=>{puzzleChosen=[];puzzleOrder=[0,1,2,3].sort(()=>Mat
 
 /* کپسول زمان محلی مرورگر */
 function getCapsules(){try{return JSON.parse(localStorage.getItem("memoryCapsules")||"[]")}catch{return[]}}
-function renderCapsules(){const box=$("capsuleList");box.replaceChildren();const today=new Date().toISOString().slice(0,10);getCapsules().forEach((c,i)=>{const d=document.createElement("div");d.className="capsule";const h=document.createElement("strong");h.textContent="کپسول "+(i+1)+" • بازشدن در "+c.date;d.append(h);if(c.date<=today){const p=document.createElement("p");p.textContent=c.text;d.append(p);const tag=document.createElement("span");tag.className="small";tag.textContent="این کپسول آمادهٔ بازشدنه.";d.append(tag)}else{const p=document.createElement("p");p.className="small";p.textContent="این نوشته تا تاریخ انتخاب‌شده مهروموم می‌مونه.";d.append(p)}box.append(d)})}
-$("saveCapsule").onclick=()=>{const text=$("capsuleText").value.trim(),date=$("capsuleDate").value,today=new Date().toISOString().slice(0,10);if(!text||!date){setStatus($("capsuleStatus"),"متن و تاریخ رو وارد کن.","error");return}if(date<today){setStatus($("capsuleStatus"),"تاریخ باید امروز یا بعد از امروز باشه.","error");return}const list=getCapsules();list.push({text,date});localStorage.setItem("memoryCapsules",JSON.stringify(list));$("capsuleText").value="";$("capsuleDate").value="";setStatus($("capsuleStatus"),"کپسول در همین مرورگر ذخیره شد. ❤️","success");renderCapsules()};
+function renderCapsules(){const box=$("capsuleList");box.replaceChildren();const today=localDate();getCapsules().forEach((c,i)=>{const d=document.createElement("div");d.className="capsule";const h=document.createElement("strong");h.textContent="کپسول "+(i+1)+" • بازشدن در "+c.date;d.append(h);if(c.date<=today){const p=document.createElement("p");p.textContent=c.text;d.append(p);const tag=document.createElement("span");tag.className="small";tag.textContent="این کپسول آمادهٔ بازشدنه.";d.append(tag)}else{const p=document.createElement("p");p.className="small";p.textContent="این نوشته تا تاریخ انتخاب‌شده مهروموم می‌مونه.";d.append(p)}box.append(d)})}
+$("saveCapsule").onclick=()=>{const text=$("capsuleText").value.trim(),date=$("capsuleDate").value,today=localDate();if(!text||!date){setStatus($("capsuleStatus"),"متن و تاریخ رو وارد کن.","error");return}if(date<today){setStatus($("capsuleStatus"),"تاریخ باید امروز یا بعد از امروز باشه.","error");return}const list=getCapsules();list.push({text,date});localStorage.setItem("memoryCapsules",JSON.stringify(list));$("capsuleText").value="";$("capsuleDate").value="";setStatus($("capsuleStatus"),"کپسول در همین مرورگر ذخیره شد. ❤️","success");renderCapsules()};
 
 /* =====================================
    صندوق هدیه‌ها - ارتباط با Supabase
