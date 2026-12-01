@@ -774,5 +774,92 @@ recordMonthlyVisit();
 loadMemories();
 loadMusic();
 </script>
+
+<!-- Native icon layer: replaces decorative emoji with consistent inline SVG icons. -->
+<style>
+.site-native-icon{display:inline-flex;align-items:center;justify-content:center;width:1.12em;height:1.12em;vertical-align:-.17em;margin-inline:.08em;color:currentColor;flex:none}
+.site-native-icon svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hero-heart .site-native-icon,.wallet-gift-icon .site-native-icon{width:1em;height:1em}
+.gift-art .site-native-icon,.feature-tile b .site-native-icon,.world-tile b .site-native-icon{width:1.35em;height:1.35em}
+@media(prefers-reduced-motion:no-preference){.site-native-icon{transition:transform .2s ease,color .2s ease}button:hover .site-native-icon,a:hover .site-native-icon{transform:translateY(-1px)}}
+</style>
+<script>
+(()=>{
+ const paths={
+ "❤️":'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/>',
+ "❤":'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/>',
+ "💜":'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/>',
+ "💗":'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/>',
+ "💞":'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/>',
+ "💖":'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/>',
+ "🎁":'<path d="M3 10h18v11H3zM2 6h20v4H2zM12 6v15M12 6H7.5a2.5 2.5 0 1 1 2.5-2.5V6Zm0 0h4.5A2.5 2.5 0 1 0 14 3.5V6Z"/>',
+ "✨":'<path d="m12 3 1.5 5.5L19 10l-5.5 1.5L12 17l-1.5-5.5L5 10l5.5-1.5L12 3ZM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16Z"/>',
+ "🎵":'<path d="M9 18V5l12-2v13M9 18a3 3 0 1 1-3-3c1.7 0 3 1.3 3 3Zm12-2a3 3 0 1 1-3-3c1.7 0 3 1.3 3 3Z"/>',
+ "🎶":'<path d="M9 18V5l12-2v13M9 18a3 3 0 1 1-3-3c1.7 0 3 1.3 3 3Zm12-2a3 3 0 1 1-3-3c1.7 0 3 1.3 3 3Z"/>',
+ "🎧":'<path d="M3 14v-3a9 9 0 0 1 18 0v3M3 14h4v7H5a2 2 0 0 1-2-2v-5Zm18 0h-4v7h2a2 2 0 0 0 2-2v-5Z"/>',
+ "🔐":'<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 5v2"/>',
+ "📲":'<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01M9 6h6M2 9l2 2-2 2"/>',
+ "💌":'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 7 9-7M12 11l-2-2a2 2 0 0 0-3 3l5 5 5-5a2 2 0 0 0-3-3l-2 2Z"/>',
+ "🌌":'<path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><circle cx="12" cy="12" r="4"/>',
+ "🕰️":'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6M12 2v3"/>',
+ "🔎":'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+ "⏳":'<path d="M6 2h12M6 22h12M7 2c0 5 5 6 5 10s-5 5-5 10m10-20c0 5-5 6-5 10s5 5 5 10"/>',
+ "🤖":'<rect x="4" y="7" width="16" height="13" rx="3"/><path d="M12 3v4M8 12h.01M16 12h.01M9 16h6M2 12h2m16 0h2"/>',
+ "🏛️":'<path d="M3 21h18M4 10h16M5 10v9m4-9v9m6-9v9m4-9v9M2 10l10-7 10 7"/>',
+ "📊":'<path d="M4 20V10m5 10V4m5 16v-7m5 7V7M2 20h20"/>',
+ "🖼️":'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>',
+ "🎲":'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 8h.01M16 8h.01M12 12h.01M8 16h.01M16 16h.01"/>',
+ "📅":'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
+ "⚙️":'<circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.7 1l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 2Z"/>',
+ "📸":'<path d="M4 7h3l2-3h6l2 3h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/>',
+ "🔄":'<path d="M20 7v5h-5M4 17v-5h5"/><path d="M5 9a7 7 0 0 1 12-2l3 5M4 12l3 5a7 7 0 0 0 12-2"/>',
+ "🌠":'<path d="m3 21 9-9m-4-7 2 4 4 2-4 2-2 4-2-4-4-2 4-2 2-4Zm10 8 1 2 2 1-2 1-1 2-1-2-2-1 2-1 1-2Z"/>',
+ "📖":'<path d="M12 7v14M3 5a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v16a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2V5Zm18 0a2 2 0 0 0-2-2h-5a2 2 0 0 0-2 2v16a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2V5Z"/>',
+ "🌷":'<path d="M12 21v-9m0 4c-4 0-6-2-6-5 3 0 5 1 6 5Zm0-3c4 0 6-2 6-5-3 0-5 1-6 5Zm0-5c-3-2-3-5 0-7 3 2 3 5 0 7Z"/>',
+ "🫧":'<circle cx="8" cy="9" r="4"/><circle cx="17" cy="15" r="3"/><circle cx="18" cy="5" r="1"/><circle cx="4" cy="18" r="1"/>',
+ "🧩":'<path d="M8 3h3a2 2 0 1 1 4 0h3v6a2 2 0 1 1 0 4v8h-6a2 2 0 1 0-4 0H3v-6a2 2 0 1 0 0-4V3h5Z"/>',
+ "🌙":'<path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/>',
+ "✍️":'<path d="m12 19 7-7 3 3-7 7-4 1 1-4ZM18 13l-2-2M3 21h6"/>',
+ "🗑️":'<path d="M3 6h18M8 6V4h8v2m-11 0 1 15h12l1-15M10 11v6m4-6v6"/>',
+ "🌸":'<path d="M12 12c-5-7 2-10 3-4 6-4 9 3 2 5 4 6-3 9-5 2-6 4-9-3-2-5-4-6 3-9 5-2Z"/><circle cx="12" cy="12" r="2"/>',
+ "🌻":'<circle cx="12" cy="12" r="3"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3m0-14-3 3m-8 8-3 3"/>',
+ "🌼":'<circle cx="12" cy="12" r="3"/><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"/>',
+ "🌺":'<path d="M12 12c-5-7 2-10 3-4 6-4 9 3 2 5 4 6-3 9-5 2-6 4-9-3-2-5-4-6 3-9 5-2Z"/><circle cx="12" cy="12" r="2"/>',
+ "🪻":'<path d="M12 21V8m0 4c-3 0-5-2-5-5 3 0 5 2 5 5Zm0-4c3 0 5-2 5-5-3 0-5 2-5 5Zm0-4c-3 0-4-3 0-5 4 2 3 5 0 5Z"/>',
+ "🎂":'<path d="M4 11h16v9H4zM3 21h18M8 11V7m8 4V7M8 7c-2-2 2-3 0-5m8 5c-2-2 2-3 0-5"/>',
+ "➕":'<path d="M12 5v14M5 12h14"/>',
+ "➖":'<path d="M5 12h14"/>',
+ "🎉":'<path d="m4 20 9-9m-5-8 2 4 4 2-4 2-2 4-2-4-4-2 4-2 2-4Zm10 8 1 2 2 1-2 1-1 2-1-2-2-1 2-1 1-2Z"/>'
+ };
+ const keys=Object.keys(paths).sort((a,b)=>b.length-a.length);
+ const pattern=new RegExp(keys.map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\</body>')).join('|'),'gu');
+ function iconFor(char){
+  const span=document.createElement('span');span.className='site-native-icon';span.setAttribute('aria-hidden','true');
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');
+  const group=document.createElementNS('http://www.w3.org/2000/svg','g');group.innerHTML=paths[char];svg.append(group);span.append(svg);return span;
+ }
+ function convert(node){
+  if(!node||node.nodeType!==3||!node.parentElement||/^(SCRIPT|STYLE|TEXTAREA|INPUT|CODE|PRE)$/i.test(node.parentElement.tagName))return;
+  const value=node.nodeValue;if(!pattern.test(value)){pattern.lastIndex=0;return}pattern.lastIndex=0;
+  const frag=document.createDocumentFragment();let last=0;
+  value.replace(pattern,(match,offset)=>{if(offset>last)frag.append(document.createTextNode(value.slice(last,offset)));frag.append(iconFor(match));last=offset+match.length;return match});
+  if(last<value.length)frag.append(document.createTextNode(value.slice(last)));
+  node.parentNode.replaceChild(frag,node);
+ }
+ function scan(root){
+  if(root.nodeType===3){convert(root);return}
+  if(root.nodeType!==1&&root.nodeType!==9&&root.nodeType!==11)return;
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);nodes.forEach(convert);
+ }
+ function start(){
+  document.title=document.title.replace(/❤️|❤/gu,'').trim();
+  scan(document.body);
+  const observer=new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(scan)));
+  observer.observe(document.body,{childList:true,subtree:true});
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+})();
+</script>
+
 </body>
 </html>
