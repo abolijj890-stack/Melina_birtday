@@ -952,6 +952,23 @@ label{color:#344456!important}
 .hero-heart .site-native-icon,.wallet-gift-icon .site-native-icon{color:#3390ec!important}
 @media(hover:none){.btn:hover,.world-tile:hover,.feature-tile:hover,.star-memory:hover,.flower:hover,.bubble:hover,.gallery img:hover{transform:none;filter:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+
+/* Compact top navigation: keep all destinations reachable with a short swipe */
+@media(max-width:700px){
+ header{padding:5px 7px!important}
+ header nav{
+  flex-wrap:nowrap!important;justify-content:flex-start!important;gap:4px!important;
+  overflow-x:auto!important;overflow-y:hidden!important;white-space:nowrap!important;
+  scrollbar-width:none!important;-webkit-overflow-scrolling:touch!important;
+  padding:0 2px!important;max-width:100%!important
+ }
+ header nav::-webkit-scrollbar{display:none!important}
+ header nav a{
+  flex:0 0 auto!important;white-space:nowrap!important;
+  padding:3px 7px!important;font-size:10px!important;line-height:1.55!important;
+  border-radius:14px!important
+ }
+}
 </style>
 <script>
 (()=> {
