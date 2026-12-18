@@ -187,8 +187,44 @@ a:not(.btn){transition:color .2s ease}
 }
 
 </style>
+
+<style id="melinaGateStyles">
+html.gate-locked,html.gate-locked body{overflow:hidden!important}
+html.gate-locked body>*:not(#melinaGate){visibility:hidden!important}
+#melinaGate{display:none;position:fixed;inset:0;z-index:2147483000;visibility:visible!important;overflow:auto;align-items:center;justify-content:center;padding:22px;background:radial-gradient(ellipse at top,#eaf5ff 0%,#f7faff 48%,#fff 100%);font-family:Tahoma,Arial,sans-serif;color:#17212b}
+html.gate-locked #melinaGate{display:flex}
+#melinaGate .gate-card{width:min(100%,390px);padding:28px 22px;border:1px solid #dceafa;border-radius:26px;background:rgba(255,255,255,.94);box-shadow:0 18px 60px rgba(38,104,165,.15);text-align:center}
+#melinaGate .gate-lock{width:66px;height:66px;margin:0 auto 13px;border-radius:22px;display:grid;place-items:center;background:linear-gradient(145deg,#eaf5ff,#f7eaff);font-size:30px}
+#melinaGate h1{font-size:24px;margin:8px 0;color:#17212b}
+#melinaGate p{font-size:13px;color:#657786;line-height:2;margin:7px 0 17px}
+#melinaGate input{width:100%;box-sizing:border-box;padding:13px 14px;border:1px solid #d8e4f0;border-radius:13px;background:#fff;color:#17212b;font:16px Tahoma,Arial,sans-serif;text-align:center;outline:none}
+#melinaGate input:focus{border-color:#3390ec;box-shadow:0 0 0 3px #3390ec1c}
+#melinaGate button{width:100%;margin-top:12px;padding:13px;border:0;border-radius:13px;background:linear-gradient(135deg,#3390ec,#2481dc);color:white;font:bold 15px Tahoma,Arial,sans-serif;cursor:pointer}
+#melinaGate button:disabled{opacity:.6;cursor:wait}
+#melinaGate .gate-status{min-height:25px;margin-top:12px;font-size:12px;color:#c53c49}
+#melinaGate .gate-foot{margin-top:15px;font-size:11px;color:#8a9aaa}
+</style>
+<script>
+document.documentElement.classList.add('gate-locked');
+</script>
+
 </head>
 <body>
+
+<div id="melinaGate" dir="rtl" role="dialog" aria-modal="true" aria-labelledby="melinaGateTitle">
+  <div class="gate-card">
+    <div class="gate-lock" aria-hidden="true">🔐</div>
+    <h1 id="melinaGateTitle">برای ورود رمز لازم است ❤️</h1>
+    <p>این صفحه برای ملینا آماده شده؛ برای دیدن خاطرات، رمز عبور را وارد کن.</p>
+    <form id="melinaGateForm" autocomplete="off">
+      <input id="melinaGatePassword" type="password" placeholder="رمز عبور" autocomplete="current-password" required maxlength="200" />
+      <button id="melinaGateSubmit" type="submit">ورود به خاطرات ❤️</button>
+    </form>
+    <div id="melinaGateStatus" class="gate-status" role="status" aria-live="polite"></div>
+    <div class="gate-foot">فضای خاطرات ملینا</div>
+  </div>
+</div>
+
 <div class="stars"></div><div id="heartRainLayer" aria-hidden="true"></div>
 <header><nav>
 <a href="#home">خانه</a><a href="#surpriseRoom">اتاق سورپرایز 🎁</a><a href="#specialFeatures">۱۴ قابلیت ویژه ✨</a><a href="#giftWallet">صندوق هدیه 🎁</a><a href="#featured">قاب خاطره</a><a href="#gallery">گالری</a><a href="#voice">صدا</a><a href="#timeline">قصه</a><a href="#timeMachine">ماشین زمان</a><a href="#world">دنیای خاطرات ✨</a><a href="#archive">ثبت خاطره</a><a href="#music">موسیقی 🎵</a><a href="#letter">نامه</a><a href="#admin">مدیریت 🔐</a>
@@ -982,6 +1018,51 @@ label{color:#344456!important}
   if(t)t.onclick=()=>{applyLight();const p=document.getElementById('panel-theme');if(p)p.classList.add('active')};
  };
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',pinLight,{once:true});else pinLight();
+})();
+</script>
+
+
+<script id="melinaGateLogic">
+(()=>{
+ const URL='https://tdjcmgazhlwwksvecjws.supabase.co';
+ const KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRkamNtZ2F6aGx3d2tzdmVjandzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2MTA4MDAsImV4cCI6MjExMzE4NjgwMH0.rn-Gk8y7mzxUnzeZx9Nty3bg3vp8nD_ptG_b43f1wi0';
+ const $=id=>document.getElementById(id);
+ const form=$('melinaGateForm'),input=$('melinaGatePassword'),button=$('melinaGateSubmit'),status=$('melinaGateStatus');
+ const unlock=()=>{document.documentElement.classList.remove('gate-locked');$('melinaGate').style.display='none';};
+ async function check(payload){
+  const response=await fetch(URL+'/functions/v1/melina-site-login',{
+   method:'POST',
+   headers:{'Content-Type':'application/json','apikey':KEY,'Authorization':'Bearer '+KEY},
+   body:JSON.stringify(payload)
+  });
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.error||'ارتباط با سرور برقرار نشد.');
+  return data;
+ }
+ async function restore(){
+  let token=null;try{token=sessionStorage.getItem('melinaGateToken')}catch(e){}
+  if(!token)return;
+  try{const data=await check({token});if(data.ok){unlock();return;}sessionStorage.removeItem('melinaGateToken');}catch(e){}
+ }
+ form.addEventListener('submit',async e=>{
+  e.preventDefault();
+  const password=input.value;
+  if(!password)return;
+  button.disabled=true;button.textContent='در حال بررسی...';status.textContent='';
+  try{
+   const data=await check({password});
+   if(data.ok&&data.token){
+    sessionStorage.setItem('melinaGateToken',data.token);
+    input.value='';unlock();
+   }else if(data.reason==='locked'){
+    status.textContent='تلاش‌های ناموفق زیاد بوده؛ کمی بعد دوباره امتحان کن.';
+   }else{
+    status.textContent='رمز عبور اشتباه است. دوباره امتحان کن.';
+   }
+  }catch(err){status.textContent=err.message||'خطا در بررسی رمز. اتصال اینترنت را بررسی کن.';}
+  finally{button.disabled=false;button.textContent='ورود به خاطرات ❤️';}
+ });
+ restore();
 })();
 </script>
 
