@@ -393,7 +393,9 @@ document.documentElement.classList.add('gate-locked');
 <div id="adminDashboard" style="display:none">
 <div class="admin-stat"><p class="muted">مجموع بازدیدهای ثبت‌شده</p><strong id="totalVisits">۰</strong></div>
 <div class="admin-stat"><p class="muted">تعداد کلیک روی دانلود اپلیکیشن 📲</p><strong id="totalAppDownloads">۰</strong><p class="small" id="downloadStatsStatus">آمار هنوز دریافت نشده است.</p></div>
-<h3>آمار ماهانه 📊</h3><div id="monthlyVisitsList" class="memory-list"><div class="empty">در انتظار دریافت آمار...</div></div><div id="adminStatus" class="status" aria-live="polite"></div>
+<h3>آمار ماهانه 📊</h3><div id="monthlyVisitsList" class="memory-list"><div class="empty">در انتظار دریافت آمار...</div></div>
+<h3>تلاش‌های ناموفق ورود 🔐</h3><p class="small muted">رمزهای واردشده ذخیره نمی‌شوند؛ فقط زمان و تعداد تلاش‌ها ثبت می‌شود.</p><div id="gateAttemptsList" class="memory-list"><div class="empty">در انتظار دریافت گزارش...</div></div>
+<div id="adminStatus" class="status" aria-live="polite"></div>
 <div class="memory-actions"><button class="btn" id="refreshStatsBtn" type="button">🔄 به‌روزرسانی آمار</button><button class="btn delete" id="adminLogoutBtn" type="button">خروج از حساب</button></div>
 </div></div></section>
 </main>
@@ -404,6 +406,8 @@ document.documentElement.classList.add('gate-locked');
 "use strict";
 const SUPABASE_URL="https://iojkhxsfreudphjkzame.supabase.co";
 const SUPABASE_KEY="sb_publishable_pkcG9Jkce4HxKQMN9WDe1w_5PPKUWKd";
+const GATE_URL="https://tdjcmgazhlwwksvecjws.supabase.co";
+const GATE_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRkamNtZ2F6aGx3d2tzdmVjandzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2MTA4MDAsImV4cCI6MjExMzE4NjgwMH0.rn-Gk8y7mzxUnzeZx9Nty3bg3vp8nD_ptG_b43f1wi0";
 const BUCKET="memories",MAX_FILE_SIZE=25*1024*1024;
 const $=id=>document.getElementById(id);
 let allMemories=[],filteredMemories=[],activeRandomId=null,adminAccessToken=null,bookIndex=0;
@@ -586,7 +590,7 @@ async function adminLogin(){
   const r=await fetch(SUPABASE_URL+"/auth/v1/token?grant_type=password",{method:"POST",headers:{"apikey":SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify({email,password})});
   const d=await r.json();if(!r.ok||!d.access_token)throw new Error(d.msg||d.message||d.error_description||"ورود ناموفق بود.");
   adminAccessToken=d.access_token;$("adminLogin").style.display="none";$("adminDashboard").style.display="block";$("adminPassword").value="";
-  await loadMonthlyStats();await loadAppDownloadStats();await renderMemories();await verifyWalletAdmin();
+  await loadMonthlyStats();await loadAppDownloadStats();await loadGateAttempts();await renderMemories();await verifyWalletAdmin();
  }catch(e){adminAccessToken=null;showWalletAdmin();setStatus($("adminLoginStatus"),"خطا در ورود: "+e.message,"error")}
  finally{b.disabled=false;b.textContent="ورود به پنل"}
 }
@@ -606,13 +610,32 @@ async function loadAppDownloadStats(){
  try{const rows=await api("/rest/v1/app_download_stats?select=clicks&id=eq.true",{headers:{Authorization:"Bearer "+adminAccessToken}});box.textContent=Number(rows?.[0]?.clicks||0).toLocaleString("fa-IR");status.textContent="آمار با موفقیت دریافت شد. ❤️"}
  catch(e){status.textContent="دریافت آمار ناموفق بود.";console.error("Download stats:",e)}
 }
+async function loadGateAttempts(){
+ const c=$("gateAttemptsList");if(!c)return;
+ if(!adminAccessToken){c.innerHTML='<div class="empty">ابتدا وارد حساب مدیر شو.</div>';return}
+ c.innerHTML='<div class="empty">در حال دریافت گزارش تلاش‌های ورود...</div>';
+ try{
+  const r=await fetch(GATE_URL+"/functions/v1/melina-site-login",{method:"POST",headers:{"Content-Type":"application/json","apikey":GATE_KEY,"Authorization":"Bearer "+GATE_KEY},body:JSON.stringify({action:"admin_events",adminToken:adminAccessToken})});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok||!d.ok||!Array.isArray(d.events))throw new Error(d.error||"دریافت گزارش ناموفق بود.");
+  c.replaceChildren();
+  if(!d.events.length){c.innerHTML='<div class="empty">هنوز تلاش ناموفقی ثبت نشده است. ❤️</div>';return}
+  d.events.forEach(x=>{
+   const el=document.createElement("div");el.className="memory-card";
+   const h=document.createElement("h3");h.textContent=formatDate(x.created_at);
+   const p=document.createElement("p");p.textContent=x.outcome==="blocked"?"درخواست مسدودشده پس از رسیدن به محدودیت تلاش‌ها":"رمز اشتباه — تلاش شماره "+Number(x.attempt_number||0).toLocaleString("fa-IR")+" از ۵";
+   const meta=document.createElement("div");meta.className="memory-meta";meta.textContent="ثبت‌شده در سامانه ورود سایت";
+   el.append(h,p,meta);c.append(el);
+  });
+ }catch(e){c.innerHTML='<div class="empty">گزارش ورود دریافت نشد.</div>';setStatus($("adminStatus"),"خطا در دریافت تلاش‌های ورود: "+e.message,"error")}
+}
 function adminLogout(){
  adminAccessToken=null;$("adminDashboard").style.display="none";$("adminLogin").style.display="block";$("adminEmail").value="";$("adminPassword").value="";
- $("totalVisits").textContent="۰";$("totalAppDownloads").textContent="۰";$("downloadStatsStatus").textContent="آمار هنوز دریافت نشده است.";$("monthlyVisitsList").replaceChildren();
+ $("totalVisits").textContent="۰";$("totalAppDownloads").textContent="۰";$("downloadStatsStatus").textContent="آمار هنوز دریافت نشده است.";$("monthlyVisitsList").replaceChildren();$("gateAttemptsList").innerHTML='<div class="empty">برای مشاهده وارد پنل شو.</div>';
  showWalletAdmin();setStatus($("adminLoginStatus"),"از حساب خارج شدی.","success");renderMemories();
 }
 $("adminLoginBtn").addEventListener("click",adminLogin);$("adminLogoutBtn").addEventListener("click",adminLogout);
-$("refreshStatsBtn").addEventListener("click",async()=>{await loadMonthlyStats();await loadAppDownloadStats()});
+$("refreshStatsBtn").addEventListener("click",async()=>{await loadMonthlyStats();await loadAppDownloadStats();await loadGateAttempts()});
 
 /* ابزارهای دنیای خاطرات */
 function showPanel(name){document.querySelectorAll(".world-panel").forEach(p=>p.classList.remove("active"));$("panel-"+name).classList.add("active")}
